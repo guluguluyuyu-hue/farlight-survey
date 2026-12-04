@@ -1,0 +1,254 @@
+/* Farlight Survey — the interface over the canvas: deep-space glass panels with
+   concentric corners, tabular numbers, and one accent (survey cyan) throughout. */
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: #01020a;
+  color: #dbe7ff;
+  font-family: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#stage {
+  position: relative;
+  width: min(1280px, 100vw, 133.33vh);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #04060f;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65);
+}
+
+#game { display: block; width: 100%; height: 100%; }
+
+/* ---------- HUD panels ---------- */
+
+#hud { position: absolute; inset: 0; pointer-events: none; }
+#hud.dim { opacity: 0.35; }
+
+.panel {
+  position: absolute;
+  padding: 12px 14px;
+  background: rgba(7, 12, 26, 0.74);
+  border: 1px solid transparent;
+  border-radius: 16px;
+  box-shadow: 0 0 0 1px rgba(110, 231, 255, 0.16), 0 10px 30px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(7px);
+}
+
+.panel h2 {
+  margin: 0 0 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #8fa3c8;
+}
+
+#shipPanel { top: 14px; left: 14px; width: 308px; }
+#shipPanel h2 { color: #6ee7ff; font-size: 11px; }
+
+.row { display: flex; align-items: center; gap: 8px; margin: 5px 0; font-size: 12px; }
+.row .lab { width: 30px; color: #8fa3c8; font-weight: 600; letter-spacing: 0.06em; }
+.row .val { margin-left: auto; font-variant-numeric: tabular-nums; color: #eaf3ff; }
+.row.meta { justify-content: space-between; color: #aebfe0; font-variant-numeric: tabular-nums; }
+.row.meta b { color: #eaf3ff; font-weight: 600; }
+#dataText { color: #ffc857; font-weight: 700; font-size: 13.5px; }
+
+.bar {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.10);
+  overflow: hidden;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #2e9fd9, #6ee7ff);
+  transition: width 0.18s ease;
+}
+.bar.hull i { background: linear-gradient(90deg, #3fae6a, #7dffb0); }
+.bar i.low { background: linear-gradient(90deg, #d96a2e, #ffc857); }
+.bar.hull i.low { background: linear-gradient(90deg, #d94f3d, #ff9d6e); }
+
+.signal { margin: 8px 0 0; font-size: 11.5px; color: #c792ff; min-height: 14px; }
+.upgrades { margin: 3px 0 0; font-size: 11px; color: #7dffb0; min-height: 13px; }
+
+#chartPanel { top: 14px; right: 14px; padding: 10px; text-align: center; }
+#minimap { display: block; border-radius: 8px; }
+#systemText { margin: 7px 0 1px; font-size: 11.5px; color: #aebfe0; font-variant-numeric: tabular-nums; }
+
+#logPanel {
+  top: 232px;
+  right: 14px;
+  width: 308px;
+  max-height: 380px;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+#logList, #endLog { list-style: none; margin: 0; padding: 0; font-size: 11.8px; line-height: 1.45; }
+#logList li, #endLog li { padding: 3px 0; border-top: 1px solid rgba(140, 170, 220, 0.10); color: #c6d5f2; }
+#logList li:first-child, #endLog li:first-child { border-top: none; }
+.log-t { color: #63769c; font-variant-numeric: tabular-nums; margin-right: 7px; font-size: 10.5px; }
+.log-find { color: #dff5e6; }
+.log-bad { color: #ffb4a6; }
+.log-fuel { color: #ffe1a1; }
+.log-signal { color: #e6ccff; }
+.log-chart { color: #a9f5c6; }
+
+/* ---------- Toast, prompt, hints ---------- */
+
+#toast {
+  position: absolute;
+  top: 76px;
+  left: 50%;
+  transform: translate(-50%, -8px);
+  text-align: center;
+  padding: 10px 26px;
+  background: rgba(7, 12, 26, 0.78);
+  border: 1px solid transparent;
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px rgba(199, 146, 255, 0.35), 0 12px 34px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+#toast h3 { margin: 0; font-size: 15px; letter-spacing: 0.14em; color: #e6ccff; }
+#toast p { margin: 3px 0 0; font-size: 12px; color: #c6d5f2; }
+
+#promptBar {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 20px;
+  border-radius: 999px;
+  background: rgba(7, 12, 26, 0.8);
+  border: 1px solid transparent;
+  box-shadow: 0 0 0 1px rgba(110, 231, 255, 0.22);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #eaf7ff;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  white-space: nowrap;
+}
+#promptBar.active { opacity: 1; }
+
+#controlsHint {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: rgba(160, 180, 215, 0.75);
+  white-space: nowrap;
+}
+
+#retireBtn, #muteBtn {
+  position: absolute;
+  bottom: 12px;
+  pointer-events: auto;
+  padding: 6px 12px;
+  font: 600 11.5px "Avenir Next", "Segoe UI", sans-serif;
+  color: #aebfe0;
+  background: rgba(7, 12, 26, 0.7);
+  border: 1px solid rgba(140, 170, 220, 0.3);
+  border-radius: 9px;
+  cursor: pointer;
+}
+#retireBtn { right: 14px; }
+#muteBtn { left: 14px; }
+@media (hover: hover) {
+  #retireBtn:hover, #muteBtn:hover { color: #eaf3ff; border-color: rgba(110, 231, 255, 0.55); }
+}
+
+/* ---------- Title and debrief overlays ---------- */
+
+#titleScreen, #endScreen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px 60px;
+  background: linear-gradient(180deg, rgba(3, 6, 16, 0.52), rgba(3, 6, 16, 0.82));
+}
+#titleScreen[hidden], #endScreen[hidden] { display: none; }
+
+.kicker { margin: 0 0 10px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.3em; color: #6ee7ff; }
+#titleScreen h1, #endScreen h1 {
+  margin: 0;
+  font-size: 76px;
+  line-height: 0.98;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #f2f8ff;
+  text-shadow: 0 0 34px rgba(110, 231, 255, 0.35);
+}
+#endScreen h1 { font-size: 52px; }
+.tagline { margin: 16px 0 0; max-width: 620px; font-size: 15.5px; line-height: 1.55; color: #c6d5f2; }
+.tagline b { color: #eaf3ff; }
+
+.howGrid { display: flex; gap: 14px; margin: 26px 0 6px; }
+.howCard {
+  width: 218px;
+  padding: 13px 15px;
+  text-align: left;
+  background: rgba(7, 12, 26, 0.72);
+  border: 1px solid transparent;
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px rgba(110, 231, 255, 0.15);
+}
+.howCard h3 { margin: 0 0 6px; font-size: 11px; letter-spacing: 0.22em; color: #6ee7ff; }
+.howCard p { margin: 0 0 6px; font-size: 12.3px; line-height: 1.5; color: #b9c9e8; }
+.howCard p:last-child { margin-bottom: 0; }
+.howCard b { color: #eaf3ff; }
+
+#launchBtn, .endBtns button {
+  pointer-events: auto;
+  margin-top: 22px;
+  padding: 13px 34px;
+  font: 700 14px "Avenir Next", "Segoe UI", sans-serif;
+  letter-spacing: 0.14em;
+  color: #04121f;
+  background: linear-gradient(180deg, #a5ecff, #5ec8ef);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 13px;
+  cursor: pointer;
+  box-shadow: 0 10px 30px rgba(94, 200, 239, 0.35);
+}
+.endBtns { display: flex; gap: 12px; }
+.endBtns button { margin-top: 18px; padding: 11px 24px; font-size: 12.5px; }
+#newBtn { background: rgba(7, 12, 26, 0.8); color: #a5ecff; border-color: rgba(110, 231, 255, 0.5); box-shadow: none; }
+@media (hover: hover) {
+  #launchBtn:hover { filter: brightness(1.07); }
+  .endBtns button:hover { filter: brightness(1.1); }
+}
+
+.seedLine { margin: 14px 0 0; font-size: 11px; letter-spacing: 0.12em; color: #63769c; }
+
+#endStats { display: flex; gap: 12px; margin-top: 24px; }
+.stat {
+  min-width: 118px;
+  padding: 10px 14px;
+  background: rgba(7, 12, 26, 0.72);
+  border: 1px solid transparent;
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px rgba(110, 231, 255, 0.15);
+}
+.stat span { display: block; font-size: 10px; letter-spacing: 0.14em; color: #8fa3c8; }
+.stat strong { display: block; margin-top: 4px; font-size: 17px; color: #f2f8ff; font-variant-numeric: tabular-nums; }
+.endLogHead { margin: 22px 0 6px; font-size: 10.5px; letter-spacing: 0.24em; color: #8fa3c8; }
+#endLog { max-width: 640px; text-align: left; }

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farlight Survey — a space exploration game</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="game" width="1280" height="960"></canvas>
+
+  <div id="hud">
+    <section class="panel" id="shipPanel">
+      <h2>ISV KESTREL · FARLIGHT SURVEY</h2>
+      <div class="row"><span class="lab">Fuel</span><div class="bar"><i id="fuelBar"></i></div><span class="val" id="fuelText">100 / 100</span></div>
+      <div class="row"><span class="lab">Hull</span><div class="bar hull"><i id="hullBar"></i></div><span class="val" id="hullText">100%</span></div>
+      <div class="row meta"><span id="dataText">◆ 0</span><span id="findsText">0 finds · 0/15 systems</span></div>
+      <div class="row meta"><span>Clock <b id="clockText">00:00</b></span><span>Speed <b id="speedText">0 u/s</b></span></div>
+      <p class="signal" id="signalText"></p>
+      <p class="upgrades" id="upgradeText"></p>
+    </section>
+
+    <section class="panel" id="chartPanel">
+      <canvas id="minimap" width="212" height="148"></canvas>
+      <p id="systemText">Hearth — 0/1 surveyed</p>
+    </section>
+
+    <section class="panel" id="logPanel">
+      <h2>SURVEY LOG</h2>
+      <ul id="logList"></ul>
+    </section>
+
+    <div id="toast"><h3 id="toastTitle"></h3><p id="toastSub"></p></div>
+
+    <div id="promptBar"><span id="promptText"></span></div>
+    <p id="controlsHint">W/↑ thrust · A D steer · S brake · Shift boost · F scan · E survey · R siphon · Q long-range pulse · Click: set nav marker</p>
+    <button id="retireBtn" type="button">End expedition</button>
+    <button id="muteBtn" type="button">Sound: on</button>
+  </div>
+
+  <section id="titleScreen">
+    <p class="kicker">THE FARLIGHT SURVEY · ONE SHIP, ONE CHART, ONE SIGNAL</p>
+    <h1>FARLIGHT<br>SURVEY</h1>
+    <p class="tagline">Pilot the survey ship <b>Kestrel</b> across a seeded galaxy of fifteen star systems.
+      Scan and survey their worlds, keep her tanks fed, and follow the <b>Pale Signal</b> home.</p>
+    <div class="howGrid">
+      <div class="howCard">
+        <h3>FLY</h3>
+        <p><b>W / ↑</b> thrust · <b>A D</b> steer · <b>S</b> brake · <b>Shift</b> boost</p>
+        <p>Thrust burns fuel. <b>Drift is free</b> — a good route is a decision.</p>
+      </div>
+      <div class="howCard">
+        <h3>SURVEY</h3>
+        <p><b>F</b> scan · <b>E</b> survey · <b>R</b> siphon a gas giant · <b>Q</b> long-range pulse</p>
+        <p>Surveys bank <b>◆ data</b>, raise artifacts, and sometimes spring hazards.</p>
+      </div>
+      <div class="howCard">
+        <h3>THE GOAL</h3>
+        <p>Five surveys triangulate the <b>Pale Signal</b>, far at the chart's edge.</p>
+        <p>Survey its world to complete the expedition — before the fuel or the hull runs out.</p>
+      </div>
+    </div>
+    <button id="launchBtn" type="button">LAUNCH EXPEDITION</button>
+    <p class="seedLine" id="seedLine"></p>
+  </section>
+
+  <section id="endScreen" hidden>
+    <p class="kicker">EXPEDITION DEBRIEF</p>
+    <h1 id="endTitle">EXPEDITION COMPLETE</h1>
+    <p class="tagline" id="endLine"></p>
+    <div id="endStats"></div>
+    <h3 class="endLogHead">FROM THE SURVEY LOG</h3>
+    <ul id="endLog"></ul>
+    <div class="endBtns">
+      <button id="againBtn" type="button">FLY THIS GALAXY AGAIN</button>
+      <button id="newBtn" type="button">NEW GALAXY</button>
+    </div>
+  </section>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
